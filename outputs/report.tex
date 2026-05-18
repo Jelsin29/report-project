@@ -1,0 +1,513 @@
+\documentclass[12pt,a4paper]{article}
+
+% --- Packages ---
+\usepackage{iftex}
+\usepackage[turkish,provide=*]{babel}
+\usepackage{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{hyperref}
+\usepackage{parskip}
+
+\geometry{
+  a4paper,
+  top=2.5cm,
+  bottom=2.5cm,
+  left=2.5cm,
+  right=2.5cm
+}
+
+\ifPDFTeX
+  \usepackage{helvet}
+  \renewcommand{\familydefault}{\sfdefault}
+\else
+  \usepackage{fontspec}
+  \setmainfont{Arial}
+\fi
+\fontsize{10}{12}\selectfont
+
+\titleformat{\section}[block]{\normalfont\bfseries\large}{}{0em}{}
+\titleformat{\subsection}[block]{\normalfont\bfseries}{}{0em}{}
+
+\newcommand{\TableGap}{\vspace{0.9em}}
+\newcommand{\TableCaption}[1]{%
+  \begin{center}
+    \textit{#1}
+  \end{center}
+  \vspace{0.35em}%
+}
+
+\begin{document}
+\fontsize{10}{12}\selectfont
+
+\begin{center}
+  {\large\bfseries MDB308 Çok Disiplinli Takım Projesi Sonuç Raporu}
+\end{center}
+
+\vspace{1em}
+
+\begin{tabularx}{\textwidth}{|X|}
+  \hline
+  \textbf{Proje Başlığı:} İstanbul Medeniyet Üniversitesi Kuzey Yerleşkesi İçin IoT Tabanlı İç Atık Toplama, Rota Planlama ve Dönemsel Risk Analizi \\[1.2em]
+  \hline
+\end{tabularx}
+
+\vspace{0.5em}
+
+\begin{tabularx}{\textwidth}{|X|}
+  \hline
+  \textbf{Proje Yönetim Planı Teslim Tarihi:} Belirtilmedi \\[1.2em]
+  \hline
+\end{tabularx}
+
+\vspace{0.5em}
+
+\begin{tabularx}{\textwidth}{|c|X|c|c|}
+  \hline
+  \textbf{No} & \textbf{Proje Ekibi Ad, Soyad} & \textbf{Bölüm (BM/EEM/END)} & \textbf{İmza} \\
+  \hline
+  \textbf{1} & Abdülhalık Enes Bakkal & BM & \\[1.2em]
+  \hline
+  \textbf{2} & Jelsin Stiben Sanchez Almanza & BM & \\[1.2em]
+  \hline
+  \textbf{3} & Yusuf Ali Başer & EEM & \\[1.2em]
+  \hline
+  \textbf{4} & Tunca İsmet Karazorf & EEM & \\[1.2em]
+  \hline
+  \textbf{5} & Mustafa Koyuncu & EEM & \\[1.2em]
+  \hline
+  \textbf{6} & Süleyman Emre Can Bilir & END & \\[1.2em]
+  \hline
+  \textbf{Danışman} & Güner Tatar &  & \\[1.2em]
+  \hline
+\end{tabularx}
+
+\vspace{1.5em}
+
+\section*{ÖZET}
+
+\begin{tabularx}{\textwidth}{|X|}
+  \hline
+  \begin{minipage}[t]{0.96\textwidth}
+  \vspace{0.4em}
+  \textbf{Proje Özeti} \\[0.6em]
+  Bu çalışma, İstanbul Medeniyet Üniversitesi Kuzey Yerleşkesi için kampüs içi atık toplama sürecini IoT tabanlı bir benzetim modeliyle incelemektedir. Model yalnızca yerleşke içi hareketi kapsar; belediye taşıması veya şehir dışı bertaraf süreci kapsam dışındadır. Ana bina, kütüphane ve BİLTAM binası için kat bazlı kutular; yemekhane için ise personel tarafından yönetilen tek bir birikim noktası tanımlanmıştır. Sistem 14 haftalık dönem takvimini dikkate alır; 7. ve 14. haftalardaki sınav yoğunluğu ile 6. ve 13. haftalardaki kütüphane artışı doğrudan modele işlenmiştir. Varsayılan senaryoda sistem 952 toplama rotası üretmiş, 162335.31 litre atığı toplamış ve toplam 1000310.0 metre kampüs içi yol kat etmiştir. Toplam işçilik 161.2 saat, işletme maliyeti 3051.65 ve organik atık kaynaklı metan salımı 4.42 kg olarak hesaplanmıştır. Gerçekçilik katmanı; otoregresif talep kayması, saatlik şok, sensör okuma kaybı, taşma takibi, toplanamayan atık, servis süresi ve sabah trafik gecikmesini içerir. Karşılaştırmalı risk analizinde kötü politika senaryosu 1411 taşma olayı ve 43800.79 litre toplanamayan atık üretmiştir. Bu sonuç, yüksek eşik ve düşük kapasite kombinasyonunun kampüs işletmesi için uygun olmadığını açık biçimde göstermektedir. \\[0.8em]
+  \textbf{Anahtar Kelimeler:} IoT, akıllı atık toplama, kampüs içi rota planlama, dönemsel talep, risk analizi, maliyet, metan
+  \vspace{0.4em}
+\end{minipage} \\
+  \hline
+\end{tabularx}
+
+\vspace{1.5em}
+
+\section*{1.\quad GİRİŞ}
+
+\begin{tabularx}{\textwidth}{|X|}
+  \hline
+  \begin{minipage}[t]{0.96\textwidth}
+  \vspace{0.4em}
+  Kampüs içi atık toplama, dışarıdan bakıldığında basit bir temizlik işi gibi görünse de gerçekte kullanıcı yoğunluğu, ders programı, sınav haftaları, sensör güvenilirliği ve araç kapasitesi gibi birçok değişkene bağlıdır. Bu proje, Kuzey Yerleşke için sabit tur mantığı yerine veri destekli bir toplama politikası geliştirmenin pratikte ne kazandırdığını göstermek amacıyla hazırlanmıştır. Aynı araç ve aynı yerleşke içinde hangi atık kutusuna ne zaman gidileceği doğru seçildiğinde gereksiz tur sayısı, maliyet ve emisyon azaltılabilir.\newline
+  Çalışmada kullanılan benzetim; kütüphane ve ana bina üzerindeki dönemsel baskıyı, BİLTAM binasındaki düşük kullanıcı yoğunluğunu ve yemekhane kaynaklı tek noktadan yüksek hacimli atık birikimini birlikte ele almaktadır. Bu bağlamda cevap aranan temel sorular şunlardır:
+  \begin{enumerate}[leftmargin=1.4em,itemsep=0.2em,topsep=0.2em]
+      \item Dönem takvimi, kampüs içi toplama baskısını bina bazında nasıl değiştirir?
+      \item Sınav haftaları ve sınav öncesi haftalar, özellikle kütüphane atığını ne ölçüde artırır?
+      \item Toplama eşiği ve araç kapasitesi değiştiğinde rota, maliyet ve emisyon dengesi nasıl etkilenir?
+      \item Kötü politika seçimi durumunda taşma, sensör kaybı ve toplanamayan atık ne kadar büyür?
+  \end{enumerate}
+  Literatürde IoT tabanlı izleme sistemleri, gürültülü verinin operasyonel karara dönüştürülmesi gerektiğini vurgular. Gubbi ve arkadaşları (2013), IoT sistemlerinde karar katmanının sensörden bağımsız düşünülemeyeceğini belirtir. Faccio ve arkadaşları (2011) ise gerçek zamanlı izlenebilirliğin atık toplama kararlarını doğrudan iyileştirebildiğini göstermektedir. Bu projede de sensör verisi yalnızca gösterge olarak değil, rota başlatan ana tetikleyici olarak kullanılmıştır. Sonuçlar, kampüs içinde akıllı toplama politikasının hem çevresel hem de operasyonel olarak ölçülebilir fark yarattığını göstermektedir.\newline
+  Ekonomik açıdan toplam işletme maliyeti yakıt, işçilik ve aşınma bileşenleriyle değerlendirilmiştir. Çevre açısından temel çıktı metan emisyonudur. Güvenlik ve etik boyutunda ise çalışma, kararların yorumlanabilir ve denetlenebilir kalmasına dikkat eder; model hiçbir aşamada kara kutu optimizasyon olarak sunulmamıştır. 
+  \vspace{0.4em}
+\end{minipage} \\
+  \hline
+\end{tabularx}
+
+\section*{2.\quad GEREÇ, YÖNTEM VE YÖNETİM DÜZENİ}
+
+\begin{tabularx}{\textwidth}{|X|}
+  \hline
+  \begin{minipage}[t]{0.96\textwidth}
+  \vspace{0.4em}
+  Çalışmada kampüs, ağırlıklı yönsüz bir grafik olarak modellenmiştir: $G=(V,E,w)$. Düğümler servis avlusu, bina girişleri, düşey çekirdekler, omurga yaya hatları, yemekhane birikim noktası ve kütüphane güneyindeki ana konsolidasyon konteyneridir. Kenar ağırlıkları metre cinsinden iç kampüs mesafesidir. Bu nedenle rota hesabı düz çizgiye değil, gerçek geçiş mantığına dayanır.\newline
+  Her kutu için kapasite, akış türü, bina, kat ve taban üretim oranı tanımlanmıştır. Saatlik dolum; bina saat profili, akademik hafta katsayısı, saatlik rastgele şok ve kutu bazlı otoregresif talep kayması ile güncellenmektedir. Sensör kaybı fiziksel dolumu durdurmaz; yalnızca o saatte karar katmanının ilgili kutuyu görememesine neden olur. Böylece gerçek hayatta sık görülen ``atık var ama ölçüm yok'' durumu modele açık biçimde yansır.\newline
+  Rota planlama aşamasında eşiği geçen ve o anda rapor verebilen kutular aynı düğüm altında gruplanır. Düğümler, en kısa yol mesafeleri üzerinden en yakın komşu sezgiseliyle sıralanır. Araç kapasitesi dolduğunda kalan uygun kutular sonraki servis penceresine bırakılır. Tüm rotalar servis avlusunda başlar ve kütüphane güneyindeki ana konsolidasyon noktasında biter. Bu yapı, proje kapsamındaki kampüs içi toplama koşulunu korur.\newline
+  Yöntemin dönemsel uygunluğu iki düzeyde sınanmıştır. Birincisi duyarlılık analizidir: farklı toplama eşiği ve araç kapasitesi değerleri için rota sayısı, maliyet ve emisyon hesaplanmıştır. İkincisi kontrollü risk karşılaştırmasıdır: varsayılan politika ile, eşiği yükseltilmiş, kapasitesi düşürülmüş, sensör hata oranı artırılmış ve talebi yükseltilmiş bir senaryo karşılaştırılmıştır. Böylece yalnızca iyi politika değil, kötü politikanın da sonuçları görünür kılınmıştır.\newline
+  Yönetim düzeni açısından çalışma; gereksinim netleştirme, topoloji modelleme, benzetim çekirdeği, görselleştirme, raporlama ve doğrulama iş paketleri halinde ilerletilmiştir. Teknik içerik ortak çalışma ile hazırlanmış, resmî imza alanları teslim aşaması için boş bırakılmıştır. 
+  \vspace{0.4em}
+  \TableCaption{Tablo 1. Genel işletme göstergeleri.}
+  \begin{center}
+  \begin{tabular}{lr}
+  \toprule
+  Gösterge & Değer \\
+  \midrule
+  Toplam kutu sayısı & 76 \\
+  Toplam işletim süresi (saat) & 1176 \\
+  İşçilik saati & 161.2 \\
+  Toplam işletme maliyeti & 3051.65 \\
+  Metan salımı (kg) & 4.42 \\
+  Kaçırılan sensör okuması & 1614 \\
+  \bottomrule
+  \end{tabular}
+  \vspace{0.4em}
+  \begin{center}
+  \includegraphics[width=0.9\linewidth,height=0.46\textheight,keepaspectratio]{campus_topology.png}\\[0.4em]
+  \textit{Şekil 1. Kuzey Yerleşkesi iç kampüs topolojisi ve son rota üst gösterimi.}
+  \end{center}
+  \end{center}
+  \vspace{0.4em}
+  \end{minipage} \\
+  \hline
+\end{tabularx}
+
+\section*{3.\quad SONUÇLAR}
+
+\begin{tabularx}{\textwidth}{|X|}
+  \hline
+  \begin{minipage}[t]{0.96\textwidth}
+  \vspace{0.4em}
+  Varsayılan senaryoda sistem 952 rota üretmiş, 162335.31 litre atık toplamış ve toplam 1000310.0 metre yol kat etmiştir. Sınav haftalarında üretilen toplam atık 33171.3 litreye çıkarken, kütüphane özelinde 7. ve 14. haftaların toplamı 12341.5 litre ile sınav öncesi 6. ve 13. haftaların toplamı olan 10965.66 litreyi aşmıştır. Bu bulgu, sınav haftasında kütüphane baskısının daha da arttığı yönündeki kabul ile uyumludur.\newline
+
+  BİLTAM binası, toplanan toplam atık açısından 4589.67 litre ile en düşük baskıyı üretmiştir. Bu sonuç, binanın çok sınırlı kullanıcı yoğunluğuna sahip olduğu varsayımını doğrulamaktadır. Ana bina ve kütüphane ise sırasıyla 56121.97 ve 58489.44 litre ile en yüksek akademik baskıyı taşımıştır.\newline
+
+  Kontrollü risk senaryosu, kötü parametre seçiminin etkisini açıkça göstermiştir. Varsayılan politika sıfır taşma ve sıfır toplanamayan atıkla tamamlanırken, riskli politika 1411 taşma olayı ve 43800.79 litre toplanamayan atık üretmiştir. Sensör kaybı 1155 okumadan 11422 okumaya çıkmış, toplam maliyet 2435.11'den 2471.13'e yükselmiştir. Bu artış çok büyük görünmese de kalite kaybı dramatiktir; çünkü aynı anda daha fazla rota, daha fazla taşma ve daha fazla veri kaybı üretilmiştir.\newline
+
+  Duyarlılık analizinde yüksek eşik değerleri rota sayısını ve metan'yi düşürürken risk marjını azaltmıştır. Düşük araç kapasitesi ise rota sayısını ve işletme maliyetini yukarı çekmiştir. Kampüs için en makul politika, kapasite marjını koruyan ve sınav dönemlerinde kütüphaneyi yakından izleyen ihtiyatlı bir eştir. 
+
+  \vspace{0.8em}
+  \begin{center}
+  \includegraphics[width=0.9\linewidth,height=0.30\textheight,keepaspectratio]{building_collection.png}\\[0.4em]
+  \textit{Şekil 2. Bina bazında toplanan atık miktarı. BİLTAM en düşük.}
+  \end{center}
+  \vspace{0.8em}
+  \end{minipage} \\
+  \hline
+\end{tabularx}
+
+
+\newpage
+
+\begin{tabularx}{\textwidth}{|X|}
+  \hline
+  \begin{minipage}[t]{0.96\textwidth}
+  \vspace{0.8em}
+
+  \begin{center}
+    \includegraphics[width=0.9\linewidth,height=0.30\textheight,keepaspectratio]{weekly_collection.png}\\[0.4em]
+    \textit{Şekil 3. Dönem boyunca haftalık toplam toplama miktarı.}
+  \end{center}
+  \vspace{0.8em}
+
+  \begin{center}
+    \includegraphics[width=0.9\linewidth,height=0.30\textheight,keepaspectratio]{library_weekly_collection.png}\\[0.4em]
+    \textit{Şekil 4. Kütüphane haftalık toplama.}
+  \end{center}
+  \vspace{0.8em}
+
+
+  \begin{center}
+    \includegraphics[width=0.9\linewidth,height=0.3\textheight,keepaspectratio]{policy_comparison.png}\\[0.4em]
+    \textit{Şekil 5. Varsayılan politika ile riskli politika karşılaştırması.}
+  \end{center}
+  \vspace{0.8em}
+
+  \end{minipage} \\
+  \hline
+\end{tabularx}
+
+\newpage
+
+\begin{tabularx}{\textwidth}{|X|}
+  \hline
+  \begin{minipage}[t]{0.96\textwidth}
+  \vspace{0.4em}
+
+  \begin{center}
+    \includegraphics[width=0.9\linewidth,height=0.28\textheight,keepaspectratio]{realism_risk.png}\\[0.4em]
+    \textit{Şekil 6. Taşma, toplanamayan atık ve sensör kaybı göstergeleri.}
+  \end{center}
+  \vspace{0.8em}
+
+  \begin{center}
+    \includegraphics[width=0.9\linewidth,height=0.28\textheight,keepaspectratio]{sensitivity_threshold_distance_cost.png}\\[0.4em]
+    \textit{Şekil 7. Toplama eşiğine göre mesafe ve maliyet değişimi.}
+  \end{center}
+  \vspace{0.8em}
+
+  \begin{center}
+    \includegraphics[width=0.9\linewidth,height=0.28\textheight,keepaspectratio]{sensitivity_capacity_routes_co2.png}\\[0.4em]
+    \textit{Şekil 8. Araç kapasitesine göre rota sayısı ve metan değişimi.}
+  \end{center}
+  \vspace{0.8em}
+
+
+\end{minipage} \\
+\hline
+\end{tabularx}
+
+\newpage
+
+\begin{tabularx}{\textwidth}{|X|}
+  \hline
+  \begin{minipage}[t]{0.96\textwidth}
+  \vspace{0.4em}
+  \TableCaption{Tablo 2. Varsayılan ve riskli senaryo karşılaştırma özeti.}
+ {\centering
+\small
+\begin{tabular}{p{2.8cm}p{2.1cm}p{2.2cm}p{6cm}}
+\toprule
+Gösterge & Varsayılan & Riskli & Yorum \\
+\midrule
+Kaçırılan sensör okuması & 1155 & 11422 & Riskli senaryo veri güvenilirliğini sert biçimde düşürüyor \\
+İşçilik saati & 161.2 & 122.84 & Riskli senaryo daha fazla iş gücü gerektiriyor \\
+Toplam maliyet & 3051.65 & 3025.15 & Kalite kaybı maliyet farkından çok daha yüksek \\
+\bottomrule
+\end{tabular}
+\par}
+  \TableGap
+  \TableCaption{Tablo 3. Bina bazında doluluk ve toplanan atık dağılımı.}
+ {\centering
+\small
+\begin{tabular}{p{3cm}p{2.2cm}p{3cm}}
+\toprule
+Bina & Ort. doluluk & Toplanan atık (L) \\
+\midrule
+Ana bina & 0.353 & 56121.97 \\
+Kütüphane & 0.353 & 58489.44 \\
+BİLTAM & 0.352 & 4589.67 \\
+Yemekhane & 0.342 & 41380.03 \\
+\bottomrule
+\end{tabular}
+\par}
+  \TableGap
+  \TableCaption{Tablo 4. Bina bazında servis edilen kutu sayısı.}
+ {\centering
+\small
+\begin{tabular}{p{3.4cm}p{3cm}}
+\toprule
+Bina & Servis edilen kutu \\
+\midrule
+BİLTAM & 101 \\
+Kütüphane & 857 \\
+Ana bina & 776 \\
+Yemekhane & 44 \\
+\bottomrule
+\end{tabular}
+\par}
+
+  \TableGap
+  \TableCaption{Tablo 5. İşletme göstergeleri ve maliyet bileşenleri.}
+ {\centering
+\small
+\begin{tabular}{p{4cm}p{2.8cm}}
+\toprule
+Gösterge & Değer \\
+\midrule
+İşçilik saati & 161.2 \\
+Yürüme süresi (dk) & 5239.45 \\
+Toplama süresi (dk) & 4432.55 \\
+Gecikme süresi (dk) & 237.9 \\
+İşçilik maliyeti & 2900.52 \\
+Araba aşınma & 150.05 \\
+Toplam maliyet & 3051.65 \\
+Metan salımı (kg) & 4.42 \\
+\bottomrule
+\end{tabular}
+\par}
+
+\vspace{0.5em}
+  \end{minipage} \\
+  \hline
+\end{tabularx}
+
+\newpage
+
+\begin{tabularx}{\textwidth}{|X|}
+  \hline
+  \begin{minipage}[t]{0.96\textwidth}
+  \vspace{0.6em}
+
+  \TableGap
+
+  \TableCaption{Tablo 6. Haftalık kampüs ve kütüphane toplama özeti.}
+  {\centering
+  \small
+  \setlength{\tabcolsep}{4pt}
+  \renewcommand{\arraystretch}{1.15}
+  \begin{tabular}{p{1cm}p{2.2cm}p{2.1cm}p{2.4cm}p{2cm}}
+    \toprule
+    H & Kampüs (L) & Doluluk & Kütüphane (L) & Küt. dol. \\
+    \midrule
+    1 & 10413 & 0.313 & 3762 & 0.349 \\
+    2 & 10491 & 0.373 & 3581 & 0.356 \\
+    3 & 10372 & 0.423 & 3674 & 0.361 \\
+    4 & 11387 & 0.350 & 3433 & 0.355 \\
+    5 & 9222 & 0.292 & 3331 & 0.353 \\
+    6 & 12163 & 0.343 & 5495 & 0.351 \\
+    7 & 16098 & 0.401 & 6201 & 0.352 \\
+    8 & 11307 & 0.362 & 3565 & 0.350 \\
+    9 & 10245 & 0.302 & 3430 & 0.358 \\
+    10 & 9861 & 0.338 & 3427 & 0.358 \\
+    11 & 10378 & 0.382 & 3424 & 0.352 \\
+    12 & 9444 & 0.400 & 3274 & 0.357 \\
+    13 & 12508 & 0.331 & 5471 & 0.351 \\
+    14 & 16874 & 0.326 & 6141 & 0.346 \\
+    \bottomrule
+  \end{tabular}
+  \par}
+
+  \TableGap
+
+  \TableCaption{Tablo 7. Haftalık taşma, toplanamayan atık ve sensör kaybı özeti.}
+  {\centering
+  \small
+  \setlength{\tabcolsep}{4pt}
+  \renewcommand{\arraystretch}{1.15}
+  \begin{tabular}{p{1cm}p{2.2cm}p{2.4cm}p{2.4cm}}
+    \toprule
+    H & Taşan (L) & Toplanamayan (L) & Kaçırılan sensör \\
+    \midrule
+    1 & 0.0 & 0.0 & 117 \\
+    2 & 0.0 & 0.0 & 119 \\
+    3 & 0.0 & 0.0 & 112 \\
+    4 & 0.0 & 0.0 & 113 \\
+    5 & 0.0 & 0.0 & 101 \\
+    6 & 0.0 & 0.0 & 126 \\
+    7 & 0.0 & 0.0 & 122 \\
+    8 & 0.0 & 0.0 & 118 \\
+    9 & 0.0 & 0.0 & 119 \\
+    10 & 0.0 & 0.0 & 122 \\
+    11 & 0.0 & 0.0 & 100 \\
+    12 & 0.0 & 0.0 & 117 \\
+    13 & 0.0 & 0.0 & 115 \\
+    14 & 0.0 & 0.0 & 113 \\
+    \bottomrule
+  \end{tabular}
+  \par}
+
+  \vspace{0.8em}
+  \end{minipage} \\
+  \hline
+\end{tabularx}
+
+\newpage
+
+\noindent
+\begin{tabularx}{\textwidth}{|X|}
+  \hline
+  \begin{minipage}[t]{0.96\textwidth}
+  \vspace{0.6em}
+
+  \TableGap
+
+  \TableCaption{Tablo 8. Toplama eşiğine göre duyarlılık analizi.}
+  {\centering
+  \small
+  \setlength{\tabcolsep}{4pt}
+  \renewcommand{\arraystretch}{1.15}
+  \begin{tabular}{p{1.6cm}p{1.9cm}p{2.8cm}p{2.2cm}p{3cm}}
+    \toprule
+    Eşik & Ort. rota & Ort. mesafe (m) & Ort. maliyet & Ort. metan (kg) \\
+    \midrule
+    0.64 & 1035 & 1071185 & 3166 & 2.18 \\
+    0.68 & 1022 & 1058476 & 3114 & 1.79 \\
+    0.72 & 988 & 1026305 & 3005 & 2.03 \\
+    0.76 & 988 & 1025685 & 2977 & 2.09 \\
+    0.80 & 966 & 997020 & 2895 & 2.24 \\
+    \bottomrule
+  \end{tabular}
+  \par}
+
+  \TableGap
+
+  \TableCaption{Tablo 9. Araç kapasitesine göre duyarlılık analizi.}
+  {\centering
+  \small
+  \setlength{\tabcolsep}{4pt}
+  \renewcommand{\arraystretch}{1.15}
+  \begin{tabular}{p{2.4cm}p{1.9cm}p{2.8cm}p{2.2cm}p{3cm}}
+    \toprule
+    Kapasite (L) & Ort. rota & Ort. mesafe (m) & Ort. maliyet & Ort. metan (kg) \\
+    \midrule
+    120 & 1124 & 1125322 & 3228 & 1.69 \\
+    240 & 977 & 1016625 & 3011 & 1.90 \\
+    480 & 956 & 997550 & 2965 & 2.32 \\
+    960 & 968 & 1019225 & 3028 & 2.04 \\
+    1600 & 976 & 1020478 & 3030 & 2.02 \\
+    \bottomrule
+  \end{tabular}
+  \par}
+
+  \TableGap
+
+  \TableCaption{Tablo 10. Politika senaryoları için risk parametreleri.}
+  {\centering
+  \small
+  \setlength{\tabcolsep}{3.5pt}
+  \renewcommand{\arraystretch}{1.15}
+  \begin{tabular}{p{1.5cm}p{1cm}p{1.2cm}p{1.2cm}p{1.2cm}p{1.3cm}p{2.8cm}p{1.5cm}}
+    \toprule
+    Senaryo & Eşik & Kap. & Hata & Stres & Taşma & Toplanamayan & Kaçırılan \\
+    \midrule
+    Varsayılan & 0.72 & 1600 & 0.018 & 1.0 & 0 & 0.0 & 1614 \\
+    Riskli & 0.95 & 180 & 0.18 & 1.25 & 2059 & 60959 & 16014 \\
+    \bottomrule
+  \end{tabular}
+  \par}
+
+  \TableGap
+
+  \TableCaption{Tablo 11. Politika senaryoları için rota, süre, maliyet ve metan özeti.}
+  {\centering
+  \small
+  \setlength{\tabcolsep}{4pt}
+  \renewcommand{\arraystretch}{1.15}
+  \begin{tabular}{p{1.5cm}p{1cm}p{1.8cm}p{1.5cm}p{1.5cm}p{1.5cm}p{1.2cm}}
+    \toprule
+    Senaryo & Rota & Mesafe (m) & Seyahat dk & Servis dk & Maliyet & Metan \\
+    \midrule
+    Varsayılan & 952 & 1000310 & 5239 & 4433 & 3052 & 4.42 \\
+    Riskli & 1068 & 1054710 & 5545 & 4012 & 3025 & 2.21 \\
+    \bottomrule
+  \end{tabular}
+  \par}
+
+  \vspace{1.2em}
+
+  Bu sonuçlar birlikte değerlendirildiğinde, kampüs içi toplama sisteminde tek başına toplam atık miktarına bakmanın yeterli olmadığı görülmektedir. Aynı toplam atık, farklı politika seçimlerinde çok farklı taşma, veri kaybı, maliyet ve emisyon sonuçları üretebilmektedir. Varsayılan politika, kapasite marjını koruduğu için taşma üretmemekte ve kütüphane baskısını sınav dönemlerinde yönetilebilir seviyede tutmaktadır. Riskli politika ise görünürde yalnızca daha sert bir eşik ve daha küçük kapasite kullanmasına rağmen, toplanamayan atığı ve sensör kaynaklı görünmez riski çok hızlı biçimde artırmaktadır.
+
+  \vspace{0.8em}
+
+  Bu nedenle çalışmanın temel sonucu şudur: Kuzey Yerleşke için uygulanabilir politika, düşük yoğunluklu BİLTAM binasını gereksiz yere öne çıkarmayan, yemekhane birikimini ayrı ele alan, sınav öncesi ve sınav haftalarında kütüphane çevresine daha sık kontrol uygulayan, aynı zamanda araç kapasitesinde güvenlik payı bırakan bir eşik-temelli toplama yaklaşımıdır. Raporun derinliğini sağlayan tablolar da bunu göstermektedir: maliyet, metan, taşma ve telemetri güvenilirliği birlikte okunmadan doğru karar verilemez.
+
+  \vspace{0.8em}
+  \end{minipage} \\
+  \hline
+\end{tabularx}
+
+\vspace{1.5em}
+
+
+\section*{4.\quad GRUP ÜYELERİ KATKISI VE İMZALARI}
+
+\vspace{0.5em}
+
+\begin{tabularx}{\textwidth}{|X|c|X|c|}
+  \hline
+  \textbf{Adı Soyadı / Bölümü} & \textbf{İmza} & \textbf{Adı Soyadı / Bölümü} & \textbf{İmza} \\
+  \hline
+  1. Abdülhalık Enes Bakkal / BM & & 5. Mustafa Koyuncu / EEM & \\[1.5em]
+  \hline
+  2. Jelsin Stiben Sanchez Almanza / BM & & 6. Süleyman Emre Can Bilir / END & \\[1.5em]
+  \hline
+  3. Yusuf Ali Başer / EEM & & 7. & \\[1.5em]
+  \hline
+  4. Tunca İsmet Karazorf / EEM & & 8. & \\[1.5em]
+  \hline
+\end{tabularx}
+
+\vspace{2em}
+
+\end{document}

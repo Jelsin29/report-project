@@ -1,0 +1,4 @@
+/campus_waste/_pycache__
+/.atl
+/tests/__pycache__outputs/*.sqlite3
+outputs/*.db
